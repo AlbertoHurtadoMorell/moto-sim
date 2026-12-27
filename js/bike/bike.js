@@ -22,7 +22,7 @@ export class Bike {
   /** Upright on the road, s metres along the lap and lat metres right of the middle. */
   place(s, lat, speed = 0, gear = 0) {
     const o = this.T.pos(s, lat), a = o.yaw / 2; this.hint = o.i; const y = this.ground.height(o.x, o.z, o.i), i = o.i, N = this.T.N, slope = Math.atan((this.T.y[(i + 2) % N] - this.T.y[(i + N - 2) % N]) / (4 * this.T.h));
-    Object.assign(this, { x: o.x, y: y + SPEC.height, z: o.z, vx: -sin(o.yaw) * speed, vy: slope * speed, vz: -cos(o.yaw) * speed, wx: 0, wy: 0, wz: 0, bar: 0, barRate: 0, down: 0, why: '', over: 0, t: 0, scrape: 0, jolt: 0, wide: 0, throwV: 0, hit: 0 });
+    Object.assign(this, { x: o.x, y: y + SPEC.height, z: o.z, vx: -sin(o.yaw) * speed, vy: slope * speed, vz: -cos(o.yaw) * speed, wx: 0, wy: 0, wz: 0, bar: 0, barRate: 0, ax: 0, ay: 0, az: 0, down: 0, why: '', over: 0, t: 0, scrape: 0, jolt: 0, wide: 0, throwV: 0, hit: 0 });
     const c = cos(slope / 2), d = sin(slope / 2); this.q.set([cos(a) * c, cos(a) * d, sin(a) * c, -sin(a) * d]);   // yaw, then the slope of the road
     for (const w of this.w) { w.spin = speed / w.S.R; w.kappa = w.alpha = w.slip = 0; w.s = w.sag; w.load = SPEC.mass * G / 2; w.on = true; }
     this.hands.reset(); this.events.length = 0; this.turn(); this.look(); let g = gear; if (!g) for (g = 6; g > 1 && this.drive.at(g, this.w[1].spin) < 11000; g--); this.drive.reset(g, this.w[1].spin);
