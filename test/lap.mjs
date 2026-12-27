@@ -1,0 +1,7 @@
+// Ten laps of the real circuit by the computer rider, and the same ride drawn at different picture rates.
+import { circuit, ok, done, D } from './kit.mjs'; import { Bike } from '../js/bike/bike.js'; import { Pilot } from '../js/play/pilot.js'; import { Clock } from '../js/play/clock.js';
+const T = await circuit(), P = new Pilot(T, T.line, .85), laps = +process.argv[2] || 10, start = () => { const b = new Bike(T); b.place(T.length - 60, 0, 45); return b; };
+{ const b = start(); let was = b.p.s, far = -60, t = 0, t0 = 0, n = 0, out = 0; const all = []; for (; t < laps * 130 + 20 && !b.down && n <= laps; t += D) { b.step(D, P.ride(b)); let d = b.p.s - was; if (d > T.length / 2) d -= T.length; else if (d < -T.length / 2) d += T.length; far += d; was = b.p.s; if (b.p.lat > b.p.wR + .5 || -b.p.lat > b.p.wL + .5) out += D; if (far >= n * T.length) { if (n) all.push(t - t0); t0 = t; n++; } }
+  ok(!b.down && all.length === laps, `${all.length} laps without a fall, ${Math.min(...all).toFixed(2)} to ${Math.max(...all).toFixed(2)} s`); ok(out < 2 * laps, `${out.toFixed(1)} s off the edge in all`); }
+{ const end = rate => { const b = start(), c = new Clock(); for (let i = 0; i < rate * 40; i++) c.run(1 / rate, () => b.step(D, P.ride(b))); return [b.x, b.z, b.v]; }, a = end(30), b = end(60), c = end(120); const gap = Math.max(...a.map((v, i) => Math.max(Math.abs(v - b[i]), Math.abs(v - c[i])))); ok(gap < 1.2, `same ride at 30, 60 and 120 pictures a second (${gap.toFixed(3)} apart after 40 s, at most one step)`); }
+done();
