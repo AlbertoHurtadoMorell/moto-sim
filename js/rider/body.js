@@ -28,8 +28,8 @@ export class Body {
 
     // The spine: sits up against the brakes, lies on the tank when tucked, and goes over the inside of a corner.
     p.pelvis.set(h * .155, r.pelvis.y - .022 * a + this.y, r.pelvis.z + .030 * a + .045 * low - .035 * up);
-    const bow = [[-9, 7, -4], [-19, 9, -9], [-28, 6, -12]], over = [.20, .52, .60]; let from = p.pelvis; ['waist', 'chest', 'neck'].forEach((n, i) => {
-      const [t, u, c] = bow[i], q = this.pitch[i] + RAD * (t * low + u * up + c * a), f = h * over[i], l = this.long[i]; p[n].set(Math.sin(f) * l, Math.cos(f) * Math.sin(q) * l, -Math.cos(f) * Math.cos(q) * l).add(from); from = p[n];
+    const bow = [[-3, 14, 0], [-10, 20, -2], [-17, 18, -4]], sit = [-6, -10, -12], over = [.20, .52, .60]; let from = p.pelvis; ['waist', 'chest', 'neck'].forEach((n, i) => {
+      const [t, u, c] = bow[i], q = this.pitch[i] + RAD * (sit[i] + t * low + u * up + c * a), f = h * over[i], l = this.long[i]; p[n].set(Math.sin(f) * l, Math.cos(f) * Math.sin(q) * l, -Math.cos(f) * Math.cos(q) * l).add(from); from = p[n];
     });
     const hips = B.set(1, -.32 * h, .28 * h).normalize(), chest = C.set(1, -.40 * h, .22 * h).normalize(); this.hang(p, steer, hips, chest); this.legs(p, r, h, floor); this.head(dt, s, p);
     this.bones.follow(p, this.fixed); this.set = true;

@@ -141,9 +141,9 @@ export const newCode = () => [...crypto.getRandomValues(new Uint8Array(8))].map(
 /** Whatever was typed or came with a link, as a code, or null. */
 export const readCode = t => { const c = String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/O/g, '0').replace(/[1I]/g, 'L').replace(/0/g, 'Q'); return c.length === 8 && [...c].every(k => SIGNS.includes(k)) ? c : null; };
 /** The key behind a code. Working it out takes a moment on purpose: guessing codes would take for ever. */
-const lockOf = async code => b64((await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('volta friends'), iterations: 150000 }, await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveBits']), 128)));
+const lockOf = async code => b64((await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('motosim friends'), iterations: 150000 }, await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveBits']), 128)));
 /** Something only somebody with the code can say. */
-const proof = async key => hex((await hash(key, 'volta friend ')).slice(0, 12));
+const proof = async key => hex((await hash(key, 'motosim friend ')).slice(0, 12));
 
 /** The room as the friend who opened it holds it: one line to everybody who comes. on: { came(who), lost(who), now(who, array), say(who, object) }. */
 export class Room {

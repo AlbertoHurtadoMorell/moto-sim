@@ -54,9 +54,10 @@ export const GROUND = [
   { name: 'gravel', grip: .46, roll: .30, plough: 16 },
 ];
 
-/** Where hard parts can meet the road, in body axes: pegs, bar ends, fairing, tail, tank. */
-export const HARD = [[.27, -.30, .22], [-.27, -.30, .22], [.33, .20, -.42], [-.33, .20, -.42], [.24, -.18, -.34], [-.24, -.18, -.34],
-  [.12, .32, .82], [-.12, .32, .82], [.22, -.38, .02], [-.22, -.38, .02], [0, .36, -.62], [0, .40, -.10]];
+/** What a fallen bike lies on, in body axes: pegs, bar ends, fairing, tail, tank. */
+export const HARD = [[.19, -.30, .22], [-.19, -.30, .22], [.33, .20, -.42], [-.33, .20, -.42], [.21, -.18, -.34], [-.21, -.18, -.34],
+  [.12, .32, .82], [-.12, .32, .82], [.165, -.38, .02], [-.165, -.38, .02], [0, .36, -.62], [0, .40, -.10],
+  [.055, -.635, -.715], [-.055, -.635, -.715], [.085, -.63, .705], [-.085, -.63, .705]];   // the last four: the edges of the tyres, once the bike lies on them
 
 /** The help the electronics give. A racing bike has traction and wheelie control, and no anti-lock brakes. */
 export const AIDS = { traction: 1, wheelie: 1 };

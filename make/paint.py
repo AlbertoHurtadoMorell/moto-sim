@@ -5,7 +5,7 @@ from scipy.ndimage import map_coordinates
 import rider as R
 from shape import A, norm
 
-FONT = '../fonts/saira.woff2'
+FONT = str(__import__('pathlib').Path(__file__).parent / '../fonts/saira.woff2')
 hexa = lambda s: ((np.array([int(s[i:i + 2], 16) for i in (1, 3, 5)]) / 255) ** 2.2).astype(np.float32)          # light, not screen values
 PETROL, DEEP, WHITE, LIME, BLACK, GREY = map(hexa, ('#0f5a5e', '#0a3035', '#e9e7df', '#cbe036', '#121416', '#4a5052'))
 step = lambda d, w=.0009: np.clip(.5 - d / w, 0, 1)                      # 1 inside, a soft edge one dot wide
@@ -46,7 +46,7 @@ def bike(P, N, part):
     # Nose: a white plate for the number.
     q = np.abs(x) - .118 + .55 * np.maximum(.86 - y, 0); plate = step(np.maximum(np.maximum(q, .835 - y), y - .958)) * (z < -.60); c.lay(plate, WHITE, .28, f); c.lay(step(np.abs(np.maximum(np.maximum(q, .835 - y), y - .958) + .003) - .0025) * (z < -.60), LIME, .3, f)
     s = np.hypot(y - .895, (z + .775) * 1.0) * np.sign(y - .895); c.lay(stamp(words('86', .10, 300), x, s, .150) * (z < -.62) * (N[:, 2] < .4), DEEP, None, f)
-    c.side(words('GREGAL', .20), -.135, .642, .330, -.24, WHITE, only=f); c.side(words('LLAMP', .20), -.120, .235, .300, 0, LIME, only=f); c.side(words('MONTSEC', .12), -.700, .772, .130, -.10, PETROL, only=f)
+    c.side(words('GREGAL', .20), -.135, .642, .330, -.24, WHITE, only=f); c.side(words('LLAMP', .20), -.050, .222, .270, 0, LIME, only=f)
     # Tank and seat unit.
     t = tank.astype(float); c.lay(step(-(np.abs(x) - .052 - .16 * (z + .25))) * step(.012 - (y - .845 + .10 * (z + .1))), DEEP, .3, t); c.lay(step(np.abs(np.abs(x) - .052 - .16 * (z + .25)) - .003) * (y > .86), LIME, .3, t); c.side(words('PENYAL', .12), -.060, .800, .180, -.10, WHITE, only=t)
     c.lay(step(z - .060 - .9 * (y - .80)) * step(-(z - .035 - .9 * (y - .80))) * 0, WHITE, .3, t); c.lay(step(y - .765 - .04 * z), BLACK, .4, t)
@@ -54,7 +54,7 @@ def bike(P, N, part):
     c.lay(stamp(words('86', .10, 300), x, -(z - .690), .105) * (N[:, 1] > .5), WHITE, None, t); c.lay(step(z - .30) * step(-(y - .80)) * 0, BLACK, .4, t)
     # Mudguard and wings.
     g = guard.astype(float); a = np.arctan2(-(z + .715), y - .30); c.lay(step((.10 + .30 * np.abs(x) / .07 - a) * .31), WHITE, .28, g); c.lay(step(np.abs((.10 + .30 * np.abs(x) / .07 - a) * .31) - .004), LIME, .3, g); c.lay(step((a + .36) * .31), BLACK, .36, g)
-    c.lay(w.astype(float), BLACK, .32); out = np.where(part == 4, np.abs(x) - .272, np.where(part == 5, np.abs(x) - .252, y - 1.092)); c.lay(step(-out), LIME, .30, w.astype(float))
+    c.lay(w.astype(float), BLACK, .32); out = np.where(part == 4, np.abs(x) - .290, np.where(part == 5, np.abs(x) - .264, y - 1.100)); c.lay(step(-out), LIME, .30, w.astype(float))
     # Joints between panels, and the quarter-turn screws that hold them.
     for zz, yy in ((-.47, .665), (-.30, .700), (-.12, .672), (.05, .640), (.175, .555), (.128, .335), (.120, .185), (-.26, .175), (-.345, .335), (-.41, .500), (-.60, .725), (-.47, .945)):
         d = np.hypot(z - zz, y - yy); c.lay(step(d - .0068), GREY, .35, f * (np.abs(x) > .05)); c.lay(step(np.abs(d - .0068) - .0008), BLACK, .5, f * (np.abs(x) > .05)); c.lay(step(np.maximum(np.abs(z - zz + (y - yy)) - .0018, d - .0052)), BLACK, .5, f * (np.abs(x) > .05))

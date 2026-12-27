@@ -12,8 +12,8 @@ export class Camera {
   hit(k) { this.shock = Math.min(1.6, this.shock + k); }
 
   /** s: the blended Pose. head: where the rider's eyes are, or null. Returns what View.draw wants. */
-  update(dt, s, head, still = 1) {
-    this.t += dt; if (!this.set) { this.yaw = s.yaw; this.floor = null; }
+  update(dt, s, head, still = 1, focus = null) {
+    this.t += dt; const w = this.w ??= V(); this.off = focus ? Math.min(1, (this.off || 0) + dt * 1.6) : 0; w.set(s.x, s.y, s.z); if (focus) w.lerp(focus, this.off * this.off * (3 - 2 * this.off) * .8); if (!this.set) { this.yaw = s.yaw; this.floor = null; }
     const fast = clamp(s.v / 90, 0, 1), long = clamp(-(s.ax * Math.sin(s.yaw) + s.az * Math.cos(s.yaw)) / 11, -1.4, 1.2), rough = (s.fsurf > 1 || s.rsurf > 1 ? .5 : s.fsurf === 1 || s.rsurf === 1 ? .16 : 0) * clamp(s.v / 25, 0, 1), loose = clamp(Math.max(s.fslip - .85, s.rslip - .9) * 1.2, 0, 1) * clamp(s.v / 12, 0, 1);
     this.shock *= Math.exp(-dt * 5); const k = (.12 * fast * fast + rough + loose * .55 + this.shock) * still, t = this.t; this.quake.set(Math.sin(t * 61) + Math.sin(t * 97 + 1), Math.sin(t * 73 + 2) + Math.sin(t * 113), Math.sin(t * 53 + 4) + Math.sin(t * 87)).multiplyScalar(k * .5);
     const out = this.kind === 'helmet' && head && !s.down ? this.helmet(dt, s, head, fast, long) : this.chase(dt, s, fast, long); this.set = true; return out;
@@ -26,9 +26,9 @@ export class Camera {
     this.roll += ((s.down ? 0 : s.lean * .27) - this.roll) * (this.set ? ease(5, dt) : 1); this.dist += (3.05 + .55 * fast + .42 * long + (s.down ? 1.6 : 0) - this.dist) * (this.set ? ease(3.4, dt) : 1);
     this.dive += (long - this.dive) * ease(5, dt); const sn = Math.sin(this.yaw), cs = Math.cos(this.yaw), side = clamp(s.lean * .34, -.4, .4);
     // The arm swings to the outside of the lean, so the inside of the corner stays in view.
-    const x = s.x + sn * this.dist + cs * side, z = s.z + cs * this.dist - sn * side, g = this.ground(x, z), h = 1.16 + .10 * fast + (s.down ? .7 : 0);
-    const y = Math.max(g + .55, s.y - .62 + h); this.floor = this.floor === null || !this.set ? y : this.floor + (y - this.floor) * ease(11, dt); this.p.set(x, this.floor, z);
-    const far = s.down ? 0 : 5 + 5 * fast; this.look += (clamp(s.turnRate * .30, -.30, .30) - this.look) * ease(4, dt); this.at.set(s.x - Math.sin(this.yaw + this.look * .5) * far, s.y + (s.down ? -.3 : .42 - .16 * this.dive * .5), s.z - Math.cos(this.yaw + this.look * .5) * far);
+    const x = this.w.x + sn * this.dist + cs * side, z = this.w.z + cs * this.dist - sn * side, g = this.ground(x, z), h = 1.16 + .10 * fast + (s.down ? .7 : 0);
+    const y = Math.max(g + .55, this.w.y - .62 + h); this.floor = this.floor === null || !this.set ? y : this.floor + (y - this.floor) * ease(11, dt); this.p.set(x, this.floor, z);
+    const far = s.down ? 0 : 5 + 5 * fast; this.look += (clamp(s.turnRate * .30, -.30, .30) - this.look) * ease(4, dt); this.at.set(this.w.x - Math.sin(s.yaw + this.look * .5) * far, this.w.y + (s.down ? -.3 : .42 - .16 * this.dive * .5), this.w.z - Math.cos(s.yaw + this.look * .5) * far);
     this.fov += (54 + 15 * fast * fast + 3 * clamp(long, 0, 1) - this.fov) * (this.set ? ease(3, dt) : 1); return this.aim(this.at, this.roll, .06, .25, 0);
   }
 
