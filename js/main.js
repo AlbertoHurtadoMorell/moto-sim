@@ -17,9 +17,10 @@ function layout() { const w = innerWidth, h = innerHeight, t = h > w; stage.clas
 function put(s, lat, v = 0) { bike.place(s, lat, v); is.read(bike); was.copy(is); cam.reset(bike.p.i || bike.hint); }
 function step(dt) { was.copy(is); bike.step(dt, G.auto ? pilot.ride(bike, game.input) : game.input); is.read(bike); }
 
+/** G.film: a free camera, for looking at the model. */
 function draw(dt) {
   const { world, day } = place; machine.inside(cam.kind === 'helmet'); machine.update(now, dt); world.u.uTime.value += dt; world.assist.uAssist.value = 1; world.assist.uSpeed.value = now.v; world.assist.uCarS.value = bike.p.s; world.follow(now.x, now.y - .65, now.z, now.yaw);
-  const own = cam.update(dt, now, machine.eyes), shot = G.film || own;   // G.film: a free camera for looking at the model view.draw(shot, { v: now.v, yaw: now.yaw, dt, blur: true, own: shot.own, bike: cam.kind === 'chase' ? machine.hull : null, day: day(bike.p.s), roll: cam.roll, at: now });
+  const own = cam.update(dt, now, machine.eyes), shot = G.film || own; view.draw(shot, { v: now.v, yaw: now.yaw, dt, blur: true, own: shot.own, bike: cam.kind === 'chase' ? machine.hull : null, day: day(bike.p.s), roll: cam.roll, at: now });
 }
 function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.1, (t - (prev || t)) / 1000); prev = t; if (!G.ready || G.paused) return; now.mix(was, is, clock.run(dt, step)); draw(dt || .016); }
 
