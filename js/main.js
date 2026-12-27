@@ -20,7 +20,7 @@ import { Ride } from './play/ride.js';
 
 const $ = id => document.getElementById(id), stage = $('stage'), touch = matchMedia('(pointer: coarse)').matches, KEEP = 'motosim';
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(`${KEEP}.${k}`)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(`${KEEP}.${k}`, JSON.stringify(v)); } catch { /* private mode */ } } };
-const set = { steer: 'tilt', camera: 'chase', help: '1', sound: 'on', ...store.get('set', {}) };
+const set = { steer: 'tilt', camera: 'chase', help: '1', sound: 'on', sens: '1', ...store.get('set', {}) };
 const G = { auto: false, paused: false, ready: false, k: 1 }, view = new View($('gl')), clock = new Clock(), was = new Pose(), is = new Pose(), now = new Pose(), none = { steer: 0, throttle: 0, brake: 0 }, sound = new Sound(), input = new Input(stage), asked = new URLSearchParams(location.search).get('gfx');
 let place, bike, cam, pilot, machine, shade, grit, laps, ride, screen, remote, prev = 0, work = 0, turn = 0;
 export const game = window.game = { G, view, clock, now, set, store, sound, controls: input, get bike() { return bike; }, get cam() { return cam; }, get place() { return place; }, get pilot() { return pilot; }, get machine() { return machine; }, get laps() { return laps; }, get ride() { return ride; }, get screen() { return screen; }, get remote() { return remote; }, step, draw, put, go, input: { ...none } };
@@ -61,7 +61,7 @@ async function act(k) {
   else if (k === 'back') { if (p === 'drive' && !ride.gone) { ride.gone = true; again(); } } else if (k === 'camera') { set.camera = set.camera === 'chase' ? 'helmet' : 'chase'; changed('camera'); screen.marks(); }
 }
 function again() { screen.blink(() => { ride.back(); fresh(); }); }
-function changed(k) { store.set('set', set); if (k === 'camera') { cam.kind = set.camera; cam.reset(bike.hint); stage.classList.toggle('inside', set.camera === 'helmet'); } if (k === 'help') bike.help = +set.help; if (k === 'sound') { sound.wake(); sound.set(set.sound === 'on'); } if (k === 'steer') input.useTilt = set.steer === 'tilt' && input.tiltLive(); }
+function changed(k) { store.set('set', set); if (k === 'camera') { cam.kind = set.camera; cam.reset(bike.hint); stage.classList.toggle('inside', set.camera === 'helmet'); } if (k === 'help') bike.help = +set.help; if (k === 'sens') input.sens = +set.sens; if (k === 'sound') { sound.wake(); sound.set(set.sound === 'on'); } if (k === 'steer') input.useTilt = set.steer === 'tilt' && input.tiltLive(); }
 /** A phone in the hands: sideways, awake, and asked whether it lets us feel how it is held. */
 async function hold() {
   sound.wake(); try { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' })?.then(() => screen_()).catch(() => {}); } catch { /* not on this phone */ }
@@ -72,9 +72,9 @@ let lock = null; async function wake() { try { lock ??= await navigator.wakeLock
 
 async function boot() {
   const bar = k => { $('bar').style.transform = `scaleX(${k})`; }; layout(); addEventListener('resize', layout); stage.classList.toggle('touch-on', touch); if (asked) view.set(asked); else pace.start(pace.k); place = await raise('valles', view, bar); const T = place.T;
-  bike = new Bike(T); bike.help = +set.help; pilot = new Pilot(T, T.line, .86); cam = new Camera(T); cam.kind = set.camera; stage.classList.toggle('inside', set.camera === 'helmet'); machine = await new Machine().load(view, place.world.u, T, bike.ground); view.scene.add(machine.all); grit = new Grit(view.scene); shade = new Shade(place.world, T); shade.cast(machine.all);
-  laps = new Laps(T, store.get('best', null)); ride = new Ride(bike, machine.doll, laps, { fall() { machine.let(bike, is); cam.hit(.9); sound.hit('fall', .9); remote.buzz([60, 40, 90]); }, wall(v) { cam.hit(Math.min(1.2, v * .12)); sound.hit('wall', Math.min(1, v * .12)); }, back: again, line(w) { screen.line(w, laps); if (w === 'lap') store.set('best', laps.best); } });
-  screen = new Screen(stage, T, set, { do: act, change: changed }); remote = new Remote({ stage, input, page: () => screen.now, act, say: (t, ms) => screen.say(t, ms), state: () => ({ v: screen.now === 'drive' ? 'drive' : 'menu', str: input.straight }) }); $('padbtn').hidden = !remote.can; input.onCentre = () => remote.centre(); screen.best(laps);
+  bike = new Bike(T); bike.help = +set.help; input.sens = +set.sens; pilot = new Pilot(T, T.line, .86); cam = new Camera(T); cam.kind = set.camera; stage.classList.toggle('inside', set.camera === 'helmet'); machine = await new Machine().load(view, place.world.u, T, bike.ground); view.scene.add(machine.all); grit = new Grit(view.scene); shade = new Shade(place.world, T); shade.cast(machine.all);
+  laps = new Laps(T, store.get('best', null)); ride = new Ride(bike, machine.doll, laps, { fall() { machine.let(bike, is); cam.hit(.9); sound.hit('fall', .9); remote.buzz([60, 40, 90]); }, wall(v) { cam.hit(Math.min(1.2, v * .12)); sound.hit('wall', Math.min(1, v * .12)); }, back: again, line(w) { screen.line(w, laps); if (w === 'lap') store.set('best', laps.best); } }, new Pilot(T, T.line, .68));
+  screen = new Screen(stage, T, set, { do: act, change: changed }); remote = new Remote({ stage, input, page: () => screen.now, act, say: (t, ms) => screen.say(t, ms), state: () => ({ v: screen.now === 'drive' ? 'drive' : 'menu', str: input.straight, sens: +set.sens }) }); $('padbtn').hidden = !remote.can; input.onCentre = () => remote.centre(); screen.best(laps);
   start(); sound.set(set.sound === 'on'); await warm(view, () => draw(.016), k => bar(.8 + k * .2)); $('load').hidden = true; screen.page('home'); G.ready = true; requestAnimationFrame(loop);
 }
 document.addEventListener('visibilitychange', () => { pace.skip = 1; if (document.hidden) { if (screen?.now === 'drive') act('pause'); sound.sleep(true); } else if (screen && screen.now !== 'pause') sound.sleep(false); });

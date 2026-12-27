@@ -12,7 +12,7 @@ export class Screen {
   /** home, drive, pause, setup or pair. */
   page(p) { this.now = p; this.stage.dataset.p = p; }
   update(dt, s, laps, stuck) {
-    if ((this.wait -= dt) > 0) return; this.wait = .05; put($('k-time'), clockText(laps.on ? laps.t : 0)); $('clock').classList.toggle('void', !laps.clean); put($('g-gear'), String(s.gear)); put($('g-kmh'), String(Math.round(Math.abs(s.v) * 3.6))); $('back').hidden = stuck < 2.5;
+    if ((this.wait -= dt) > 0) return; this.wait = .05; put($('k-time'), clockText(laps.on ? laps.t : 0)); $('clock').classList.toggle('void', !laps.clean); put($('g-gear'), String(s.gear)); put($('g-kmh'), String(Math.round(Math.abs(s.v) * 3.6))); put($('g-lean'), Math.round(Math.min(90, Math.abs(s.lean) * 57.3)) + '°'); $('back').hidden = stuck < 2.5;
     if (this.note > 0 && (this.note -= .05) <= 0) $('k-gap').hidden = true; this.map(s);
   }
   /** A line was crossed: how that compares with the best. */

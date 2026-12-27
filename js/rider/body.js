@@ -6,7 +6,7 @@ import { SIDES, bend, frame } from './bones.js';
 
 const V = (...a) => new THREE.Vector3(...a), clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = (r, dt) => 1 - Math.exp(-r * dt), mix = (a, b, k) => a + (b - a) * k;
 const smooth = (x, a, b) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-const M = new THREE.Matrix4(), N = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), A = V(), B = V(), C = V();
+const M = new THREE.Matrix4(), N = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), A = V(), B = V(), C = V(), V1 = V();
 const RAD = Math.PI / 180;
 
 export class Body {
@@ -18,13 +18,14 @@ export class Body {
     this.own = {}; for (const [k, a, b] of [['hip', 'pelvis', 'waist'], ['shoulder', 'chest', 'neck']]) { frame(M, r[a], r[b], V(1, 0, 0)).invert(); for (const s of SIDES) this.own[k + s] = r[k + s].clone().applyMatrix4(M); }
     this.nape = V().subVectors(r.head, r.neck); this.headQ = new THREE.Quaternion(); this.eyes = V(); this.reset();
   }
-  reset() { Object.assign(this, { side: 0, up: 0, low: 0, stand: 1, look: 0, roll: 0, open: [0, 0], y: 0, vy: 0, set: false }); }
+  reset() { Object.assign(this, { side: 0, up: 0, low: 0, stand: 1, look: 0, roll: 0, open: [0, 0], out: [0, 0], y: 0, vy: 0, set: false }); }
 
   /** s: the blended Pose. steer: how the bars stand. floor: { n, d }, the road as a plane in the bike's axes. */
   update(dt, s, steer, floor) {
     const p = this.bones.p, r = this.bones.rest, k = v => this.set ? ease(v, dt) : 1;
     this.side += (clamp(s.hx / RIDER.hang, -1, 1) - this.side) * k(14); this.up += (s.brake - this.up) * k(7); this.low += (s.tuck - this.low) * k(8);
-    this.stand += ((Math.abs(s.v) < 2.4 ? 1 : 0) - this.stand) * k(5); const h = this.side, a = Math.abs(h), up = Math.max(this.up, .7 * this.stand) * (1 - .55 * a), low = this.low; this.bounce(dt, s);
+    this.stand += ((Math.abs(s.v) < 2.4 ? 1 : 0) - this.stand) * k(5); const wild = s.brake > (this.leg ? .12 : .32) && s.v > 14 && s.next ? 1 - smooth(Math.abs(s.lean), .20, .50) : 0; if (s.next) this.leg = s.next; if (!wild) this.leg = this.out[0] + this.out[1] < .05 ? 0 : this.leg;
+    [-1, 1].forEach((n, i) => { this.out[i] += ((this.leg === n ? wild : 0) - this.out[i]) * k(wild ? 5.5 : 7); }); const h = this.side, a = Math.abs(h), up = Math.max(this.up, .7 * this.stand) * (1 - .55 * a), low = this.low; this.bounce(dt, s);
 
     // The spine: sits up against the brakes, lies on the tank when tucked, and goes over the inside of a corner.
     p.pelvis.set(h * .155, r.pelvis.y - .022 * a + this.y, r.pelvis.z + .030 * a + .045 * low - .035 * up);
@@ -62,16 +63,18 @@ export class Body {
         bend(knee, p['hip' + s], p['ankle' + s], thigh, shin, A.set(k * mix(.24, 1.15, o), mix(.14, -.22, o), mix(-1, -.62, o)));
         return knee.dot(floor.n) - floor.d - .098;          // how far the slider is from the road
       };
-      if (i && this.stand > .01) return this.foot(s, smooth(this.stand, 0, 1), solve);
       if (solve(open) < 0) { let a = 0, b = open; for (let j = 0; j < 6; j++) { const m = (a + b) / 2; if (solve(m) < 0) b = m; else a = m; } open = a; solve(open); }
-      this.open[i] = open;
+      this.open[i] = open; const out = smooth(this.out[i], 0, 1), stand = i ? smooth(this.stand, 0, 1) : 0;
+      if (out > .001) this.foot(s, k, out, open, .57, .33, -.09, .10, .42, V1.set(k * 1.1, .25, -.8)); else if (stand > .001) this.foot(s, k, stand, open, .285, .040, .225, .10, .05, V1.set(k * .45, .1, -1));
     });
   }
 
-  /** Standing still: the left foot comes off its peg and reaches for the road. */
-  foot(s, k, solve) {
-    solve(0); const p = this.bones.p, r = this.bones.rest, lift = Math.sin(k * Math.PI) * .10, m = this.fixed['foot' + s].makeTranslation((-.285 - r['ball' + s].x) * k, (.040 - r['ball' + s].y) * k + lift, (.225 - r['ball' + s].z) * k);
-    for (const n of ['ankle', 'ball', 'toe']) p[n + s].copy(r[n + s]).applyMatrix4(m); bend(p['knee' + s], p['hip' + s], p['ankle' + s], this.len.thigh, this.len.shin, A.set(-.45, .1, -1)); this.open[1] = 0;
+  /** A foot off its peg, on its way to a place beside the bike. On the brakes the inside leg hangs out in the wind, as racers do; standing still the left one reaches for the road. */
+  foot(s, k, on, open, x, y, z, lift, turn, pole) {
+    const p = this.bones.p, r = this.bones.rest, ball = r['ball' + s]; E.set(.10 * open * (1 - on) - .10 * on, -k * (.55 * open * (1 - on) + turn * on), k * turn * .4 * on); Q.setFromEuler(E); M.makeRotationFromQuaternion(Q);
+    B.set(ball.x + k * .022 * open + (k * x - ball.x) * on, ball.y + (y - ball.y) * on + Math.sin(on * Math.PI) * lift, ball.z + (z - ball.z) * on); A.subVectors(B, p['hip' + s]); const far = A.length(), most = (this.len.thigh + this.len.shin) * .97; if (far > most) B.addScaledVector(A, most / far - 1);
+    M.setPosition(A.copy(ball).applyQuaternion(Q).negate().add(B)); this.fixed['foot' + s].copy(M); for (const n of ['ankle', 'ball', 'toe']) p[n + s].copy(r[n + s]).applyMatrix4(M);
+    const o = open * (1 - on); A.set(k * mix(.24, 1.15, o), mix(.14, -.22, o), mix(-1, -.62, o)).lerp(pole, on); bend(p['knee' + s], p['hip' + s], p['ankle' + s], this.len.thigh, this.len.shin, A); if (on > .5) this.open[k > 0 ? 0 : 1] = 0;
   }
   /** The head looks where the road goes and stays more level than the bike. */
   head(dt, s, p) {

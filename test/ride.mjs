@@ -13,9 +13,9 @@ for (const v of [20, 35, 55]) for (const stick of [.35, .7]) {
 for (const side of [1, -1]) { const b = flat(40); let first = 0; for (let t = 0; t < .5; t += D) { hold(b, 40, side * .7); if (t < .3) first = Math.abs(b.bar) > Math.abs(first) ? b.bar : first; } ok(first * side > .003 && b.lean * side < -.15, `asked ${side > 0 ? 'right' : 'left'}, bars went ${(first * DEG).toFixed(1)}° the other way first`); }
 
 // 3. Upright mistakes are survivable, leaning ones are not.
-const slip = (v, stick, gas, brake) => { const b = flat(v); for (let t = 0; t < 7 && !b.down; t += D) { if (t < 2.2) hold(b, v, stick * Math.min(1, t / .35)); else b.step(D, { steer: stick, throttle: gas, brake }); if (t > 2.3 && b.v < 8) break; } return b; };
+const slip = (v, stick, gas, brake, help = 1) => { const b = flat(v); b.help = help; for (let t = 0; t < 7 && !b.down; t += D) { if (t < 2.2) hold(b, v, stick * Math.min(1, t / .35)); else b.step(D, { steer: stick, throttle: gas, brake }); if (t > 2.3 && b.v < 8) break; } return b; };
 ok(!slip(75, 0, 0, 1).down, 'full brake upright from 270 km/h: stays up'); ok(!slip(20, 0, 1, 0).down, 'full gas upright from 72 km/h: stays up');
-ok(slip(40, 1, 0, 1).down, 'full brake at full lean: down'); ok(slip(22, 1, 0, .8).down, 'hard brake at full lean, slow corner: down'); ok(slip(22, 1, 1, 0).down, 'full gas at full lean, slow corner: down');
+ok(slip(40, 1, 0, 1).down, 'full brake at full lean: down'); ok(slip(22, 1, 0, .8).down, 'hard brake at full lean, slow corner: down'); ok(slip(22, 1, 1, 0, 0).down, 'full gas at full lean, slow corner, no help: down');
 ok(!slip(40, 1, .2, 0).down, 'full lean on steady gas: stays up'); ok(!slip(40, .6, 0, .4).down, 'light brake at medium lean: stays up'); ok(!slip(40, 1, 0, .15).down, 'a touch of brake at full lean: stays up');
 
 // 4. Weight moves.

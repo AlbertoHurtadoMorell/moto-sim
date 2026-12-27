@@ -23,7 +23,7 @@
     <div id="clock" class="num"><b id="k-time">0:00.000</b><span id="k-best"></span><span id="k-gap" hidden></span></div>
     <canvas id="map" width="260" height="260" aria-label="Map"></canvas>
     <button id="pausebtn" data-do="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
-    <div id="gauge" class="num"><b id="g-gear">1</b><span><b id="g-kmh">0</b><i>km/h</i></span></div>
+    <div id="gauge" class="num"><b id="g-gear">1</b><span><b id="g-kmh">0</b><i>km/h</i></span><b id="g-lean" aria-label="Lean">0°</b></div>
     <button class="prime" id="back" data-do="back" hidden>Back to the track</button>
   </section>
   <section id="menu" class="scr">
@@ -31,6 +31,7 @@
     <div class="col" id="halt"><button class="prime" data-do="go">Carry on</button><button class="dark" data-do="again">From the start</button><button class="dark" data-do="setup">Settings</button></div>
     <div class="card" id="setup">
       <div class="row touch"><span>Steering</span><div class="seg" data-set="steer"><button data-v="tilt">Tilt</button><button data-v="thumb">Thumb</button></div></div>
+      <div class="row touch"><span>Steering reacts</span><div class="seg" data-set="sens"><button data-v="0.8">Softly</button><button data-v="1">Normally</button><button data-v="1.3">Quickly</button></div></div>
       <div class="row"><span>Camera</span><div class="seg" data-set="camera"><button data-v="chase">Behind</button><button data-v="helmet">Helmet</button></div></div>
       <div class="row"><span>Riding help</span><div class="seg" data-set="help"><button data-v="0">None</button><button data-v="1">A little</button><button data-v="2">More</button></div></div>
       <div class="row"><span>Sound</span><div class="seg" data-set="sound"><button data-v="on">On</button><button data-v="off">Off</button></div></div>

@@ -33,9 +33,9 @@ export class Camera {
   }
 
   helmet(dt, s, head, fast, long) {
-    this.p.copy(head); const level = .52; this.roll += (s.lean * level - this.roll) * (this.set ? ease(9, dt) : 1); this.look += (clamp(s.turnRate * .42, -.62, .62) - this.look) * (this.set ? ease(3.6, dt) : 1); this.dive += (long - this.dive) * ease(6, dt);
-    const go = s.yaw + this.look + s.slide * .5; this.at.set(this.p.x - Math.sin(go) * 10, this.p.y - 2.15 - .22 * clamp(-this.dive, 0, 1.2) + s.tuck * .55 + this.slope(s) * 10, this.p.z - Math.cos(go) * 10);
-    this.p.addScaledVector(this.f.copy(this.p).sub(this.at).normalize(), .10); this.p.y += .03; this.fov += (70 + 9 * fast * fast - this.fov) * (this.set ? ease(3, dt) : 1); return this.aim(this.at, this.roll, .012, .06, .35);
+    this.p.copy(head); const level = .52; this.roll += (s.lean * level - this.roll) * (this.set ? ease(9, dt) : 1); this.look += (clamp(s.turnRate * .24, -.30, .30) - this.look) * (this.set ? ease(3.6, dt) : 1); this.dive += (long - this.dive) * ease(6, dt);
+    const go = s.yaw + this.look + s.slide * .5; this.at.set(this.p.x - Math.sin(go) * 10, this.p.y - 4.0 - 2.1 * s.brake - .22 * clamp(-this.dive, 0, 1.2) + s.tuck * .3 + this.slope(s) * 10, this.p.z - Math.cos(go) * 10);
+    this.p.addScaledVector(this.f.copy(this.p).sub(this.at).normalize(), .22); this.p.y += .045; this.fov += (80 + 6 * fast * fast - this.fov) * (this.set ? ease(3, dt) : 1); return this.aim(this.at, this.roll, .012, .27, .35);
   }
   /** Rise of the road where the bike is heading. */
   slope(s) { const h = Math.hypot(s.vx, s.vz); this.rise = (this.rise || 0) * .9 + (h > 6 ? clamp(s.vy / h, -.2, .2) : 0) * .1; return this.rise; }

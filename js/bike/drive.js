@@ -32,7 +32,7 @@ export class Drive {
     const goal = this.wait > 0 ? Math.max(E.idle, geared) : slipping ? Math.max(start, geared) : Math.max(E.idle, geared);
     this.rpm += (goal - this.rpm) * Math.min(1, dt * (slipping ? 14 : 70)); this.clutch = slipping ? 0 : 1;
     // Traction control reads the slip a moment late and allows less of it the further the bike leans. It helps; it does not work miracles.
-    const over = s.slip - (.105 - .045 * Math.min(1, Math.abs(s.lean) / 1.05)); this.cut += (clamp(over * 9, 0, .85) * AIDS.traction - this.cut) * Math.min(1, dt * 22);
+    const over = s.slip - (s.room ? s.room * .62 : .105 - .045 * Math.min(1, Math.abs(s.lean) / 1.05)); this.cut += (clamp(over * (s.room ? 26 : 9), 0, s.room ? .97 : .85) * AIDS.traction - this.cut) * Math.min(1, dt * 22);
     // Wheelie control watches how much weight the front wheel still carries, and wants more of it the further the bike leans.
     const wish = 170 + 620 * Math.min(1, Math.abs(s.lean)), short = (wish - s.front) / wish; this.hold = clamp((this.hold || 0) + dt * (short > 0 ? 3.2 : 1.6) * short, 0, .8);
     const up = clamp(this.hold + short * .28 + (s.front < 60 ? clamp(s.nose * 5 + s.noseRate * .55, 0, .9) : 0), 0, .95); this.lift += (up * AIDS.wheelie - this.lift) * Math.min(1, dt * 40);

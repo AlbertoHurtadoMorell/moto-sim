@@ -1,6 +1,6 @@
 # Where it stands
 
-**Step one: one bike on one circuit that is fun to ride.** Built. Waiting for the author to ride it on iPhone and Mac. Step two does not begin before that.
+**Step one: one bike on one circuit that is fun to ride.** Ridden once by the author, who found it nervous, unfair after a fall, and the falls toy-like. Steering, tyres, help, falls, leg on the brakes, helmet view and engine sound were reworked after that. Waiting for the second ride. Step two does not begin before that.
 
 ## There
 
@@ -9,8 +9,8 @@ Vallès circuit, dry, daylight. Bike and rider with poses, falls and restart. Tw
 ## Not yet known
 
 - Pictures per second on a real iPhone. The quality steps adapt, but have only run in a test browser without a graphics card.
-- How it feels and sounds. Judged by numbers only so far.
-- Tilt on a real phone in this game. The code is the car game's.
+- How the reworked bike feels and how the new engine sounds. Judged by numbers only so far.
+- Whether the new tilt feel is right. The first one was far too quick on a real phone.
 
 ## Known weaknesses
 

@@ -1,8 +1,9 @@
 // A computer rider. It uses the same bike and the same hands as the player: it only says how far to lean, how much gas and how much brake.
-// A bike needs about half a second to lean, so everything is decided for where the bike will be by then.
+// A bike needs a while to lean, so everything is decided for where the bike will be by then.
+import { HELP } from '../bike/spec.js';
 import { G } from '../circuit/track.js';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-const FAT = 1.09;                                                   // wide tyres need this much more lean than two thin ones would
+const FAT = 1.0;                                                    // wide tyres ask for more lean than thin ones, hanging off for less: together they cancel out
 
 /** What this bike can do, for working out how fast each metre of the circuit can be taken. share: how much of the grip to use. */
 export const able = share => ({ mu: 1.40 * share, mass: 242, lift: .05, drag: .245, power: 198e3, vmax: 98, flip: 5 });
@@ -28,12 +29,12 @@ export class Pilot {
   }
 
   ride(b, out = {}) {
-    const T = this.T, n = T.N, v = Math.max(b.v, 3), s = b.p.s, late = .42, at = d => Math.floor((s + d) / T.h + n) % n;
+    const T = this.T, n = T.N, v = Math.max(b.v, 3), s = b.p.s, late = .40, at = d => Math.floor((s + d) / T.h + n) % n;
     const i = at(0), j = (i + 2) % n, tx = this.X[j] - this.X[i], tz = this.Z[j] - this.Z[i], l = Math.hypot(tx, tz) || 1, ux = tx / l, uz = tz / l;
     const off = -(b.x - this.X[i]) * uz + (b.z - this.Z[i]) * ux, slip = -b.vx * uz + b.vz * ux;                      // how far right of the line, and how fast that grows
     const now = v * v * this.k[at(v * late * .5)], pull = -G * Math.tan(b.lean) / FAT - now;                          // sideways pull the bike has now, beyond what the line needs
-    const e = off + slip * late + pull * late * late / 2, r = slip + pull * late, soon = Math.min(v + 2, Math.max(4, v + this.v[at(v * late)] - this.v[at(0)])), want = soon * soon * this.k[at((v + soon) / 2 * late)] - 1.1 * e - 1.9 * r;
-    out.steer = clamp(Math.atan(FAT * want / G) / 1.047, -1, 1);
+    const e = off + slip * late + pull * late * late / 2, r = slip + pull * late, soon = Math.min(v + 2, Math.max(4, v + this.v[at(v * late)] - this.v[at(0)])), want = soon * soon * this.k[at((v + soon) / 2 * late)] - 1.4 * e - 2.2 * r;
+    out.steer = clamp(Math.atan(FAT * want / G) / HELP[b.help ?? 1].lean, -1, 1);
     const goal = this.v[at(v * .10)], next = this.v[at(v * .55)], gap = goal - v, turn = Math.min(1, Math.abs(b.lean) / 1.02);
     out.throttle = gap > 0 && next > v - 3 ? clamp(.12 + gap * .35, 0, 1 - .72 * turn * turn) : 0;
     out.brake = gap < -.4 ? clamp(-gap * .22, 0, 1 - .8 * turn) : 0; return out;

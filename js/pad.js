@@ -24,7 +24,7 @@ function look() {
 }
 $('go').addEventListener('click', () => start(false)); $('alt').addEventListener('click', () => start(true));
 function hear(m) { if (m.e === 'centre') input.recentre(); else if (m.e === 'buzz') buzz(m.p); else if (m.e === 'is') { is = m; told(); } }
-function told() { if (!on || !link?.live) return; show(is.v === 'drive' ? 'drive' : 'menu'); input.straight = !!is.str; }
+function told() { if (!on || !link?.live) return; show(is.v === 'drive' ? 'drive' : 'menu'); input.straight = !!is.str; input.sens = is.sens || 1; }
 for (const [id, k] of [['pause', 'pause'], ['camera', 'camera'], ['back', 'back'], ['ok', 'go']]) $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); buzz(12); if (id === 'ok') input.recentre(); link?.say({ e: 'tap', k }); });
 let was = performance.now(), beat = 0; const r3 = v => Math.round(v * 1000) / 1000;
 requestAnimationFrame(function turn(now) { requestAnimationFrame(turn); const dt = Math.min(.05, Math.max(.001, (now - was) / 1000)); was = now; if (!link?.live) return; const s = input.read(dt); input.taps.length = 0; if (is.v === 'drive' || now - beat > 250) { beat = now; link.now([r3(s.steer), r3(s.throttle), r3(s.brake)]); } });

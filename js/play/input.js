@@ -62,15 +62,15 @@ export class Input {
       if (this.axis >= 0 && fit === .62 && this.gyro[this.axis].xx > .1) best = -1; this.axis = best; if (best >= 0 && this.gyro[best].xx > .02) this.gain = this.gyro[best].xy / this.gyro[best].xx;
     } return this.axis < 0 ? null : q[this.axis] * .0174533 * this.gain;
   }
-  /** However the phone is held now becomes straight ahead. */
-  recentre() { this.onCentre?.(); this.centre = this.tilt === null ? 0 : clamp(this.tilt, -.45, .45); }
+  /** The way the phone is held now becomes straight ahead, within reason: a phone that is not held sideways yet says nothing, and level is never far off. */
+  recentre() { this.onCentre?.(); this.centre = this.tilt === null || Math.abs(this.tilt) > .5 ? 0 : clamp(this.tilt, -.14, .14); }
 
   // ---- once a picture
   read(dt) {
     const s = this.state, now = performance.now(), k = this.keys, val = { gas: 0, brk: 0 }; let steer = 0, touch = false;
     for (const p of this.pt.values()) { if (p.z !== 'steer') { val[p.z] = Math.max(val[p.z], this.press(p, now)); continue; } const span = Math.min(110, this.stage.clientWidth * .125) / this.sens; let d = (p.x - p.x0) / span; if (Math.abs(d) > 1.15) { p.x0 = p.x - Math.sign(d) * span * 1.15; } steer = clamp(d, -1, 1); touch = true; }
-    if (this.useTilt && this.tilt !== null && !touch) { const t = this.tilt - this.centre; steer = tilt(t, this.sens); if (this.straight && Math.abs(t) < .09) this.centre = clamp(this.centre + t * dt / 7, -.6, .6); }   // arms sink over a ride: a small steady lean on a straight becomes the new middle
-    const goal = (k.arrowright || k.d ? 1 : 0) - (k.arrowleft || k.a ? 1 : 0), rate = (goal === 0 || goal * this.ksteer < 0 ? 4.6 : 2.1) * dt; this.ksteer += clamp(goal - this.ksteer, -rate, rate); if (Math.abs(this.ksteer) > .001) steer = this.ksteer;
+    if (this.useTilt && this.tilt !== null && !touch) { const t = this.tilt - this.centre; steer = tilt(t, this.sens); if (this.straight && Math.abs(t) < .09) this.centre = clamp(this.centre + t * dt / 9, -.2, .2); }   // arms sink over a ride: a small steady lean on a straight becomes the new middle
+    const goal = (k.arrowright || k.d ? 1 : 0) - (k.arrowleft || k.a ? 1 : 0), rate = (goal === 0 || goal * this.ksteer < 0 ? 3.6 : 1.5) * dt; this.ksteer += clamp(goal - this.ksteer, -rate, rate); if (Math.abs(this.ksteer) > .001) steer = this.ksteer;
     for (const [n, a, b] of [['gas', 'arrowup', 'w'], ['brk', 'arrowdown', 's']]) { if (k[a] || k[b]) { this.since[n] += dt; val[n] = Math.max(val[n], roll(KIND[n], this.since[n])); } else this.since[n] = 0; }
     const g = navigator.getGamepads?.()[0]; if (g) { const a = g.axes[0] || 0, was = this.gp || {}, b = n => !!g.buttons[n]?.pressed; if (Math.abs(a) > .08) steer = Math.sign(a) * ((Math.abs(a) - .08) / .92) ** 1.5; val.gas = Math.max(val.gas, g.buttons[7]?.value || 0); val.brk = Math.max(val.brk, g.buttons[6]?.value || 0); [[9, 'pause'], [3, 'camera'], [1, 'back']].forEach(([n, t]) => { if (b(n) && !was[n]) this.taps.push(t); was[n] = b(n); }); this.gp = was; }
     steer = smooth(this.hands ??= {}, steer, dt); const f = this.far; if (f && now - f.t < (f.keep || 450)) { if (Math.abs(this.ksteer) <= .001) steer = f.steer; val.gas = Math.max(val.gas, f.gas); val.brk = Math.max(val.brk, f.brk); }
