@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Controller</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#AED4CA">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+@font-face{font-family:Saira;src:url(fonts/saira.woff2) format("woff2");font-weight:100 900;font-stretch:50% 125%;font-display:swap}
+:root{color-scheme:light;--ink:#201E20;--lime:#BCC63A;--plum:#A8265C;--page:#AED4CA;--lit:#D5E9E3;--dark:#1E4A41;--mute:#35443F}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--page);color:var(--ink);font:560 16px/1.35 Saira,"Helvetica Neue",Arial,sans-serif;font-stretch:90%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+button{font:inherit;font-stretch:inherit;color:inherit;border:0;background:none}button:active{transform:scale(.97)}[hidden]{display:none!important}
+#stage{position:fixed;left:0;top:0;overflow:hidden;container-type:size;background:var(--page);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+#stage.turned{transform-origin:0 0;transform:translateX(100vw) rotate(90deg);--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-left,0px)}
+section{position:absolute;inset:0;visibility:hidden}[data-p=hello] #hello,[data-p=drive] #pads,[data-p=menu] #nav{visibility:visible}
+#hello,#nav{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:18px calc(40px + var(--sl))}h1{font-size:28px;font-weight:700;line-height:1.1}p{max-width:27em;color:var(--mute);text-wrap:balance}
+.prime{min-height:64px;min-width:200px;padding:0 38px;background:var(--lime);font-weight:660;font-size:21px;margin-top:6px}.link{min-height:46px;padding:0 14px;font-weight:600}
+/* each thumb has a whole side of the phone */
+.z{position:absolute}#z-brk,#z-gas{top:0;bottom:0;width:calc(37cqw + var(--sl)/2)}#z-brk{left:0}#z-gas{right:0}
+.ped{position:absolute;top:calc(12px + var(--st));bottom:calc(12px + var(--sb));left:calc(12px + var(--sl));right:0;overflow:hidden;--v:0;background:var(--lit)}#z-gas .ped{left:0;right:calc(12px + var(--sr))}.ped u{position:absolute;left:0;right:0;bottom:0;height:calc(var(--v)*100%);background:var(--lime)}.ped.br u{background:var(--plum)}.ped::after{content:attr(data-w);position:absolute;left:0;right:0;bottom:16px;text-align:center;font-weight:640;font-size:18px}
+.mid{position:absolute;left:50%;transform:translateX(-50%);width:min(20cqw,180px);top:calc(12px + var(--st));bottom:calc(12px + var(--sb));display:grid;gap:10px}.mid button{background:var(--dark);color:#fff;font-weight:640;font-size:17px;display:grid;place-items:center}.mid svg{width:28px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round}
+#z-steer,#rail,#z-pad{display:none}.thumb #z-steer{display:block;left:0;top:0;bottom:0;width:38%}.thumb #rail{display:block;position:absolute;left:calc(16px + var(--sl));bottom:calc(40px + var(--sb));width:30cqw;height:64px;background:var(--lit);pointer-events:none}#knob{position:absolute;left:41%;width:18%;top:5px;bottom:5px;background:var(--dark)}.thumb #z-brk,.thumb #z-gas{display:none}.thumb #z-pad{display:block;right:0;top:0;bottom:0;width:37cqw}#z-pad .ped{left:43%;right:calc(12px + var(--sr))}#z-pad .ped.br{left:0;right:59%}
+</style>
+</head>
+<body>
+<div id="stage" data-p="hello">
+  <section id="pads">
+    <div class="z" id="z-steer"></div><div id="rail"><div id="knob"></div></div>
+    <div class="z" id="z-pad"><div class="ped br" data-w="Brake"><u></u></div><div class="ped" data-w="Throttle"><u></u></div></div>
+    <div class="z" id="z-brk" aria-label="Brake"><div class="ped br" data-w="Brake"><u></u></div></div><div class="z" id="z-gas" aria-label="Throttle"><div class="ped" data-w="Throttle"><u></u></div></div>
+    <div class="mid"><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button id="camera">Camera</button><button id="back">Back to<br>the track</button></div>
+  </section>
+  <section id="nav"><p>Look at the big screen</p><button class="prime" id="ok">Ride</button></section>
+  <section id="hello"><h1 id="t"></h1><p id="p"></p><button class="prime" id="go"></button><button class="link" id="alt" hidden>Steer with a thumb instead</button></section>
+</div>
+<script type="module" src="js/pad.js"></script>
+</body>
+</html>

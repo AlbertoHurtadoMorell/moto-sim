@@ -9,14 +9,15 @@ export class Hands {
   constructor() { this.reset(); }
   reset() { Object.assign(this, { goal: 0, gas: 0, brake: 0, x: 0, y: 0, z: 0, tuck: 0, front: 0, rear: 0, full: false, ease: 1, save: 0 }); }
 
-  /** Once a step: what the player asks, turned into what a body can do in that time. */
+  /** b.help: 0 none, 1 a little (picks up a sliding bike), 2 more (also holds back brake and gas while leaning).
+      Once a step: what the player asks, turned into what a body can do in that time. */
   feel(dt, input, b) {
-    const v = Math.max(0, b.v), most = RIDER.lean * clamp(.30 + v / 17, 0, 1), to = -clamp(input.steer, -1, 1) * most;   // stick right is a lean to the right, which counts as negative
+    const help = b.help ?? 1, care = help === 2 ? Math.min(1, (b.lean / 1.1) ** 2) : 0, v = Math.max(0, b.v), most = RIDER.lean * (help === 2 ? .92 : 1) * clamp(.30 + v / 17, 0, 1), to = -clamp(input.steer, -1, 1) * most;   // stick right is a lean to the right, which counts as negative
     this.goal += clamp(to - this.goal, -7 * dt, 7 * dt) ; this.goal = this.goal + (to - this.goal) * ease(9, dt);
     // Feeling a tyre let go, the rider picks the bike up a little. It buys a moment, no more.
-    const lost = clamp((Math.max(b.w[0].slip, b.w[1].slip * .95) - .85) * 1.6, 0, 1) * (Math.abs(b.lean) > .35 ? 1 : 0); this.save += (lost - this.save) * ease(lost > this.save ? 9 : 3, dt); this.goal *= 1 - RIDER.save * this.save * dt * 9;
-    this.gas += clamp((input.brake > .03 ? 0 : input.throttle * (1 - .5 * this.save)) - this.gas, -12 * dt, 4.6 * dt);
-    this.brake += clamp(input.brake - this.brake, -14 * dt, 7.5 * dt);
+    const lost = clamp((Math.max(b.w[0].slip, b.w[1].slip * .95) - .85) * 1.6, 0, 1) * (Math.abs(b.lean) > .35 ? 1 : 0); this.save += (lost - this.save) * ease(lost > this.save ? 9 : 3, dt); this.goal *= 1 - RIDER.save * [0, 1, 1.7][help] * this.save * dt * 9;
+    this.gas += clamp((input.brake > .03 ? 0 : input.throttle * (1 - .5 * this.save) * (1 - .55 * care)) - this.gas, -12 * dt, 4.6 * dt);
+    this.brake += clamp(input.brake * (1 - .82 * care) - this.brake, -14 * dt, 7.5 * dt);
     // One lever, shared by an experienced hand: most of it in front while upright, less in front the further the bike leans.
     const lean = Math.min(1, Math.abs(b.lean) / 1.05), k = this.brake, up = clamp(b.stop * 6 - .3, 0, 1); this.ease += (1 - .75 * up - this.ease) * ease(b.stop > .05 ? 16 : 5, dt);
     this.front = k * (1 - .42 * lean * lean) * this.ease; this.rear = Math.min(1, k * (.55 + .5 * lean)) * clamp(b.w[1].load / 700, .06, 1) * clamp(1.6 + b.w[1].kappa * 9, .1, 1);

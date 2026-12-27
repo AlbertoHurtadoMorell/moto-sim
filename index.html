@@ -3,11 +3,45 @@
 <head>
 <meta charset="utf-8">
 <title>moto-sim</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#AED4CA">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="stage"><canvas id="gl"></canvas><div id="load"><i id="bar"></i></div></div>
+<div id="stage" data-p="load">
+  <canvas id="gl"></canvas><div id="veil"></div>
+  <section id="ride" class="scr">
+    <div id="pads">
+      <div class="z" id="z-steer"></div><div id="rail"><div id="knob"></div></div>
+      <div class="z" id="z-pad"><div class="ped br"><u></u></div><div class="ped"><u></u></div></div>
+      <div class="z" id="z-brk" aria-label="Brake"><div class="ped br"><u></u></div></div><div class="z" id="z-gas" aria-label="Throttle"><div class="ped"><u></u></div></div>
+    </div>
+    <div id="clock" class="num"><b id="k-time">0:00.000</b><span id="k-best"></span><span id="k-gap" hidden></span></div>
+    <canvas id="map" width="260" height="260" aria-label="Map"></canvas>
+    <button id="pausebtn" data-do="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    <div id="gauge" class="num"><b id="g-gear">1</b><span><b id="g-kmh">0</b><i>km/h</i></span></div>
+    <button class="prime" id="back" data-do="back" hidden>Back to the track</button>
+  </section>
+  <section id="menu" class="scr">
+    <div class="col" id="home"><button class="prime" data-do="ride">Ride</button><button class="dark" data-do="setup">Settings</button><button class="dark" id="padbtn" data-do="pair" hidden>Phone as controller</button></div>
+    <div class="col" id="halt"><button class="prime" data-do="go">Carry on</button><button class="dark" data-do="again">From the start</button><button class="dark" data-do="setup">Settings</button></div>
+    <div class="card" id="setup">
+      <div class="row touch"><span>Steering</span><div class="seg" data-set="steer"><button data-v="tilt">Tilt</button><button data-v="thumb">Thumb</button></div></div>
+      <div class="row"><span>Camera</span><div class="seg" data-set="camera"><button data-v="chase">Behind</button><button data-v="helmet">Helmet</button></div></div>
+      <div class="row"><span>Riding help</span><div class="seg" data-set="help"><button data-v="0">None</button><button data-v="1">A little</button><button data-v="2">More</button></div></div>
+      <div class="row"><span>Sound</span><div class="seg" data-set="sound"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
+      <p id="keys">Arrow keys or WASD to ride. C: camera. R: back to the track. Esc: pause.</p>
+      <button class="prime" data-do="done">Done</button>
+    </div>
+    <div class="card" id="pair"><div id="pr-pic"></div><div><p id="pr-say">Waiting for your phone</p><p>Point your phone’s camera at the picture. Both need the internet.</p><button class="dark" data-do="done">Back</button></div></div>
+  </section>
+  <div id="say" role="status" hidden></div>
+  <div id="load"><i id="bar"></i></div>
+</div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

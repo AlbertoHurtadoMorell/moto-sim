@@ -18,13 +18,13 @@ export class Body {
     this.own = {}; for (const [k, a, b] of [['hip', 'pelvis', 'waist'], ['shoulder', 'chest', 'neck']]) { frame(M, r[a], r[b], V(1, 0, 0)).invert(); for (const s of SIDES) this.own[k + s] = r[k + s].clone().applyMatrix4(M); }
     this.nape = V().subVectors(r.head, r.neck); this.headQ = new THREE.Quaternion(); this.eyes = V(); this.reset();
   }
-  reset() { Object.assign(this, { side: 0, up: 0, low: 0, look: 0, roll: 0, open: [0, 0], y: 0, vy: 0, set: false }); }
+  reset() { Object.assign(this, { side: 0, up: 0, low: 0, stand: 1, look: 0, roll: 0, open: [0, 0], y: 0, vy: 0, set: false }); }
 
   /** s: the blended Pose. steer: how the bars stand. floor: { n, d }, the road as a plane in the bike's axes. */
   update(dt, s, steer, floor) {
     const p = this.bones.p, r = this.bones.rest, k = v => this.set ? ease(v, dt) : 1;
     this.side += (clamp(s.hx / RIDER.hang, -1, 1) - this.side) * k(14); this.up += (s.brake - this.up) * k(7); this.low += (s.tuck - this.low) * k(8);
-    const h = this.side, a = Math.abs(h), up = this.up * (1 - .55 * a), low = this.low; this.bounce(dt, s);
+    this.stand += ((Math.abs(s.v) < 2.4 ? 1 : 0) - this.stand) * k(5); const h = this.side, a = Math.abs(h), up = Math.max(this.up, .7 * this.stand) * (1 - .55 * a), low = this.low; this.bounce(dt, s);
 
     // The spine: sits up against the brakes, lies on the tank when tucked, and goes over the inside of a corner.
     p.pelvis.set(h * .155, r.pelvis.y - .022 * a + this.y, r.pelvis.z + .030 * a + .045 * low - .035 * up);
@@ -61,11 +61,17 @@ export class Body {
         bend(knee, p['hip' + s], p['ankle' + s], thigh, shin, A.set(k * mix(.24, 1.15, o), mix(.14, -.22, o), mix(-1, -.62, o)));
         return knee.dot(floor.n) - floor.d - .098;          // how far the slider is from the road
       };
+      if (i && this.stand > .01) return this.foot(s, smooth(this.stand, 0, 1), solve);
       if (solve(open) < 0) { let a = 0, b = open; for (let j = 0; j < 6; j++) { const m = (a + b) / 2; if (solve(m) < 0) b = m; else a = m; } open = a; solve(open); }
       this.open[i] = open;
     });
   }
 
+  /** Standing still: the left foot comes off its peg and reaches for the road. */
+  foot(s, k, solve) {
+    solve(0); const p = this.bones.p, r = this.bones.rest, lift = Math.sin(k * Math.PI) * .10, m = this.fixed['foot' + s].makeTranslation((-.285 - r['ball' + s].x) * k, (.040 - r['ball' + s].y) * k + lift, (.225 - r['ball' + s].z) * k);
+    for (const n of ['ankle', 'ball', 'toe']) p[n + s].copy(r[n + s]).applyMatrix4(m); bend(p['knee' + s], p['hip' + s], p['ankle' + s], this.len.thigh, this.len.shin, A.set(-.45, .1, -1)); this.open[1] = 0;
+  }
   /** The head looks where the road goes and stays more level than the bike. */
   head(dt, s, p) {
     const k = v => this.set ? ease(v, dt) : 1; this.look += (clamp(s.turnRate * .42 + s.lean * .22, -.85, .85) - this.look) * k(5); this.roll += (s.lean * .50 - this.roll) * k(9);
