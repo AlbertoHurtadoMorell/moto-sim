@@ -31,12 +31,12 @@ export class Body {
     const bow = [[-3, 14, 0], [-10, 20, -2], [-17, 18, -4]], sit = [-6, -10, -12], over = [.20, .52, .60]; let from = p.pelvis; ['waist', 'chest', 'neck'].forEach((n, i) => {
       const [t, u, c] = bow[i], q = this.pitch[i] + RAD * (sit[i] + t * low + u * up + c * a), f = h * over[i], l = this.long[i]; p[n].set(Math.sin(f) * l, Math.cos(f) * Math.sin(q) * l, -Math.cos(f) * Math.cos(q) * l).add(from); from = p[n];
     });
-    const hips = B.set(1, -.32 * h, .28 * h).normalize(), chest = C.set(1, -.40 * h, .22 * h).normalize(); this.hang(p, steer, hips, chest); this.legs(p, r, h, floor); this.head(dt, s, p);
+    const hips = B.set(1, -.32 * h, .28 * h).normalize(), chest = C.set(1, -.40 * h, .22 * h).normalize(); this.hang(p, steer, hips, chest, floor); this.legs(p, r, h, floor); this.head(dt, s, p);
     this.bones.follow(p, this.fixed); this.set = true;
   }
 
   /** Shoulders and arms. If the bars are out of reach the whole body comes along. */
-  hang(p, steer, hips, chest) {
+  hang(p, steer, hips, chest, floor) {
     const { upper, fore } = this.len, most = (upper + fore) * .975, r = this.bones.rest;
     for (const s of SIDES) { this.fixed['hand' + s].copy(steer); p['wrist' + s].copy(r['wrist' + s]).applyMatrix4(steer); p['grip' + s].copy(r['grip' + s]).applyMatrix4(steer); }
     for (let i = 0; i < 3; i++) {
@@ -46,7 +46,8 @@ export class Body {
     frame(M, p.chest, p.neck, chest); frame(N, p.pelvis, p.waist, hips);
     for (const s of SIDES) {
       const k = s === 'R' ? 1 : -1, inside = Math.max(0, this.side * k); p['shoulder' + s].copy(this.own['shoulder' + s]).applyMatrix4(M); p['hip' + s].copy(this.own['hip' + s]).applyMatrix4(N);
-      bend(p['elbow' + s], p['shoulder' + s], p['wrist' + s], upper, fore, A.set(k * (1.1 - .3 * this.low), -.55 - .55 * inside - .25 * this.low + .35 * this.up, .15 + .3 * inside));
+      const pole = A.set(k * (1.1 - .3 * this.low), -.55 - .55 * inside - .25 * this.low + .35 * this.up, .15 + .3 * inside); bend(p['elbow' + s], p['shoulder' + s], p['wrist' + s], upper, fore, pole);
+      for (let j = 0; j < 6 && floor && p['elbow' + s].dot(floor.n) - floor.d < .085; j++) bend(p['elbow' + s], p['shoulder' + s], p['wrist' + s], upper, fore, pole.normalize().addScaledVector(floor.n, .22));   // the road is in the way
     }
   }
 

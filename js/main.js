@@ -65,7 +65,7 @@ function changed(k) { store.set('set', set); if (k === 'camera') { cam.kind = se
 /** A phone in the hands: sideways, awake, and asked whether it lets us feel how it is held. */
 async function hold() {
   sound.wake(); try { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' })?.then(() => screen_()).catch(() => {}); } catch { /* not on this phone */ }
-  if (set.steer !== 'tilt') { input.useTilt = false; return; } const r = await input.enableTilt(); if (r === 'ok') { input.useTilt = true; input.recentre(); } else { set.steer = 'thumb'; changed('steer'); screen.marks(); screen.say('Tilt is switched off on this phone. Steer with your left thumb.', 5000); }
+  screen.marks(); if (set.steer !== 'tilt') { input.useTilt = false; return; } const r = await input.enableTilt(); if (r === 'ok') { input.useTilt = true; input.recentre(); } else { input.useTilt = false; stage.classList.remove('tilt'); screen.say('This phone does not report its tilt. Steer with your left thumb.', 5000); }
 }
 const screen_ = () => window.screen.orientation?.lock?.('landscape').catch(() => {});
 let lock = null; async function wake() { try { lock ??= await navigator.wakeLock?.request('screen'); lock?.addEventListener('release', () => { lock = null; }); } catch { /* the screen may dim */ } }

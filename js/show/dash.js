@@ -1,9 +1,9 @@
-// The bike's own instrument: revs, gear, speed. The only place where the speed is shown.
+// The bike's own instrument: revs, gear, speed. What the rider sees from inside the helmet.
 import * as THREE from '../../lib/three.module.min.js';
 import { ENGINE } from '../bike/spec.js';
 
 export class Dash {
-  constructor() { const c = this.c = document.createElement('canvas'); c.width = 512; c.height = 264; this.g = c.getContext('2d'); this.t = new THREE.CanvasTexture(c); this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 4; this.mat = new THREE.MeshBasicMaterial({ map: this.t, toneMapped: true }); this.wait = 0; this.draw({ v: 0, gear: 1, rpm: 0 }); }
+  constructor() { const c = this.c = document.createElement('canvas'); c.width = 512; c.height = 264; this.g = c.getContext('2d'); this.t = new THREE.CanvasTexture(c); this.t.flipY = false; this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 4; this.mat = new THREE.MeshBasicMaterial({ map: this.t, toneMapped: true }); this.wait = 0; this.draw({ v: 0, gear: 1, rpm: 0 }); }
   update(dt, s) { this.wait -= dt; if (this.wait > 0) return; this.wait = .05; this.draw(s); }
   draw(s) {
     const g = this.g, W = 512, k = Math.min(1, s.rpm / ENGINE.limit), late = s.rpm > ENGINE.shift - 700; g.fillStyle = '#07100f'; g.fillRect(0, 0, W, 264); g.fillStyle = '#12302d'; g.fillRect(20, 22, W - 40, 34);

@@ -8,10 +8,10 @@ function ring(x, list, dry) {
   for (const [f, q, g] of list) { const w = TAU * f / SR, a = Math.sin(w) / (2 * q), b0 = a / (1 + a), a1 = -2 * Math.cos(w) / (1 + a), a2 = (1 - a) / (1 + a); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let p = 0; p < 2; p++) for (let i = 0; i < n; i++) { const y = b0 * (x[i] - x2) - a1 * y1 - a2 * y2; x2 = x1; x1 = x[i]; y2 = y1; y1 = y; if (p) o[i] += y * g; } } return o;
 }
 function level(d, to = .9) { let m = 1e-6; for (const v of d) m = Math.max(m, Math.abs(v)); for (let i = 0; i < d.length; i++) d[i] *= to / m; return d; }
-const OPEN = [[120, 1.1, 2.0], [235, 1.3, 3.0], [470, 1.4, 2.0], [910, 1.8, 1.2], [1650, 2.2, 1.0], [2900, 2.6, .9], [5200, 2.6, .6]], SHUT = [[130, 1.3, 1.5], [310, 1.8, 1.4], [700, 2.4, .6], [2100, 3, .22]];
+const OPEN = [[120, 1.1, 2.0], [235, 1.3, 3.0], [470, 1.4, 2.0], [910, 1.8, 1.2], [1650, 2.2, 1.0], [2900, 1.8, 2.4], [5200, 1.6, 2.6], [8200, 1.6, 1.6]], SHUT = [[130, 1.3, 1.5], [310, 1.8, 1.4], [700, 2.4, .6], [2100, 2.4, .6], [4300, 2, .5]];
 /** Four cylinders on a crank whose pins are a quarter turn apart: they fire unevenly, which gives the growl. */
 function engine(rpm, pull) {
-  const cycles = Math.max(14, Math.round(rpm / 260)), n = Math.round(SR * cycles * 120 / rpm), cyc = n / cycles, d = new Float32Array(n), T = SR * (pull ? .00030 : .0007), rough = pull ? .26 : .20;
+  const cycles = Math.round(rpm / 60), n = Math.round(SR * cycles * 120 / rpm), cyc = n / cycles, d = new Float32Array(n), T = SR * (pull ? .00030 : .0007), rough = pull ? .26 : .20;
   for (let k = 0; k < cycles; k++) [0, .375, .625, .75].forEach((f, j) => { const at = (k + f + rnd() * .003) * cyc | 0, a = [1, .86, .94, .80][j] * (1 + rnd() * rough), len = Math.min(cyc * .9, T * 9) | 0; for (let i = 0; i < len; i++) { const t = i / T; d[(at + i) % n] += a * (Math.exp(-t * 1.1) * Math.sin(t * 2.6) + (pull ? .36 : .14) * Math.exp(-t * .55) * rnd()); } });
   const o = level(ring(d, pull ? OPEN : SHUT, pull ? .32 : .15), 1); if (pull) for (let i = 0; i < n; i++) o[i] = Math.tanh(o[i] * 2.2); return level(o);
 }
